@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Demo Interaktif: Kode Klasik vs Kode Berkunci</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--paper:#F2F6F9;--grid:#D3DDE6;--panel:#FFFFFF;--ink:#1B2F57;--muted:#51607A;--red:#C0282F;--green:#1B7A57;--hl:#F4DD6E;--on:#1B2F57;--on-ink:#F2F6F9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#10202B;--grid:#1D3140;--panel:#15293A;--ink:#E7EEF3;--muted:#9FB3C2;--red:#FF7B7B;--green:#6FD7AE;--hl:#C9AF3A;--on:#E7EEF3;--on-ink:#10202B}}
+:root[data-theme="dark"]{--paper:#10202B;--grid:#1D3140;--panel:#15293A;--ink:#E7EEF3;--muted:#9FB3C2;--red:#FF7B7B;--green:#6FD7AE;--hl:#C9AF3A;--on:#E7EEF3;--on-ink:#10202B}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:22px 16px 56px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 6px}
+.sub{margin:0 0 18px;color:var(--muted);max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin-bottom:14px}
+.tab{font:inherit;font-weight:700;padding:9px 14px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;margin-right:-1.5px}
+.tab[aria-selected="true"]{background:var(--on);color:var(--on-ink)}
+.panel{background:var(--panel);border:1.5px solid var(--ink);border-radius:4px;padding:16px 18px;margin-bottom:14px}
+.panel[hidden]{display:none}
+.note{margin:0 0 12px;max-width:68ch}
+.lbl{display:block;font-size:.9rem;color:var(--muted);margin:14px 0 5px}
+.bits{display:flex;flex-wrap:wrap;gap:6px}
+.bit{width:42px;height:46px;display:inline-grid;place-items:center;padding:0;border:1.5px solid var(--ink);border-radius:3px;background:var(--panel);color:var(--ink);font:700 20px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+button.bit{cursor:pointer}
+.bit.v1{background:var(--on);color:var(--on-ink)}
+.bit.par{box-shadow:inset 0 -7px 0 var(--hl)}
+.bit.chg{outline:3px solid var(--red);outline-offset:2px}
+.sp{display:inline-block;width:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.btn,select{font:inherit;padding:8px 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--panel);color:var(--ink)}
+.btn{cursor:pointer;font-weight:700}
+.btn:hover{background:var(--hl);color:#1B2F57}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0 0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.verdict{border-left:8px solid var(--ink);padding:10px 14px;margin-top:14px;background:var(--paper);max-width:70ch}
+.verdict.good{border-color:var(--green)}
+.verdict.bad{border-color:var(--red)}
+.verdict.warn{border-color:var(--hl)}
+.stat{margin:10px 0 0;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.bar{display:grid;grid-template-columns:56px 1fr 60px;gap:10px;align-items:center;margin:4px 0}
+.bar i{display:block;height:16px;background:var(--on)}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}
+.cell{font:700 18px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;padding:10px 0;border:1.5px solid var(--ink);border-radius:3px;background:var(--panel);color:var(--ink);cursor:pointer}
+.cell.o{background:var(--on);color:var(--on-ink)}
+.cell.f{outline:3px solid var(--red);outline-offset:2px}
+table{border-collapse:collapse;margin-top:10px;width:100%;max-width:520px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--grid)}
+th{font-weight:700;border-bottom:1.5px solid var(--ink)}
+footer{color:var(--muted);font-size:.9rem;max-width:70ch}
+</style>
+</head>
+<body>
+<main>
+<h1>Kode klasik vs kode berkunci</h1>
+<p class="sub">Demo interaktif projek Pengantar Teori Pengkodean. Ini model kecil untuk memahami idenya, bukan protokol pembayaran yang sebenarnya.</p>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-t="p1">Kode Hamming</button>
+<button class="tab" role="tab" aria-selected="false" data-t="p2">Kode berkunci</button>
+<button class="tab" role="tab" aria-selected="false" data-t="p3">Kunci dipakai ulang</button>
+</div>
+
+<section id="p1" class="panel">
+<p class="note">Pesan 4 bit dilindungi 3 bit paritas (bergaris kuning). Penerima menghitung sindrom: 000 berarti diterima. Ubah bit seperti penyerang dan lihat apa yang lolos.</p>
+<span class="lbl">Pesan (klik bit untuk membalik)</span><div id="m1" class="bits"></div>
+<span class="lbl">Kata kode terkirim c</span><div id="c1" class="bits"></div>
+<span class="lbl">Perubahan penyerang e (klik bit)</span><div id="e1" class="bits"></div>
+<span class="lbl">Kata diterima w = c ⊕ e (bingkai merah = bit yang berubah)</span><div id="w1" class="bits"></div>
+<div id="v1" class="verdict"></div>
+<div class="btns">
+<button class="btn" id="b1a" type="button">Balik 1 bit</button>
+<button class="btn" id="b1b" type="button">Balik 2 bit</button>
+<button class="btn" id="b1c" type="button">Hapus perubahan</button>
+<button class="btn" id="b1d" type="button">Pesan acak</button>
+</div>
+<label class="lbl" for="s1">Tambahkan kata kode (serangan)</label><select id="s1"></select>
+<label class="chk"><input type="checkbox" id="k1"> Aktifkan koreksi 1 bit di penerima</label>
+</section>
+
+<section id="p2" class="panel" hidden>
+<p class="note">Kunci rahasia: tabel H (3 × 4 bit) dan b (3 bit). Label t = Hm + b. Penyerang melihat pesan dan labelnya, tetapi tidak kuncinya. Ubah pesan, tebak label barunya, lalu kirim. Tiap percobaan memakai kunci baru karena kunci hanya boleh dipakai sekali.</p>
+<span class="lbl">Pesan asli m</span><div id="m2" class="bits"></div>
+<p class="stat">Label yang dilihat penyerang: <span class="mono" id="lab2"></span></p>
+<label class="chk"><input type="checkbox" id="sk"> Tampilkan kunci (penyerang tidak bisa melihatnya)</label>
+<p class="stat mono" id="key2"></p>
+<span class="lbl">Pesan palsu m′ (klik bit)</span><div id="f2" class="bits"></div>
+<span class="lbl">Label tebakan t′ (klik bit)</span><div id="g2" class="bits"></div>
+<div class="btns"><button class="btn" id="b2a" type="button">Kirim pesan palsu</button></div>
+<div id="v2" class="verdict" hidden></div>
+<p class="stat" id="st2"></p>
+<div class="btns">
+<button class="btn" id="b2c" type="button">Cacah semua 32.768 kunci</button>
+<button class="btn" id="b2d" type="button">Tebak acak 1000 kali</button>
+</div>
+<div id="out2"></div>
+</section>
+
+<section id="p3" class="panel" hidden>
+<p class="note">Bila kunci yang sama dipakai berulang, setiap pesan yang diamati membuka pesan lain. Klik pesan untuk mengamatinya (penyerang melihat pesan beserta labelnya). Pesan berbingkai merah sudah bisa dihitung labelnya oleh penyerang tanpa kunci.</p>
+<div id="cells3" class="cells"></div>
+<p class="stat" id="sum3"></p>
+<div id="tab3"></div>
+<div class="btns">
+<button class="btn" id="b3a" type="button">Amati pesan acak</button>
+<button class="btn" id="b3b" type="button">Amati 0000, 1000, 0100, 0010, 0001</button>
+<button class="btn" id="b3c" type="button">Kunci baru dan reset</button>
+</div>
+</section>
+
+<footer>Setara dengan program Python di projek ini: Proposisi 1–5 dan Teorema 1 di makalah. Semua angka dihitung langsung di browser.</footer>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const par=x=>{let p=0;while(x){p^=x&1;x>>=1}return p};
+const dot=(a,b)=>par(a&b);
+const bs=(n,l)=>n.toString(2).padStart(l,'0');
+const rnd=n=>Math.floor(Math.random()*n);
+function bits(host,arr,o={}){
+  host.replaceChildren();
+  arr.forEach((v,i)=>{
+    const b=el(o.on?'button':'span','bit'+(v?' v1':'')+(o.par!=null&&i>=o.par?' par':'')+(o.chg&&o.chg[i]?' chg':''),v);
+    if(o.on){b.type='button';b.setAttribute('aria-label','Bit '+(i+1)+', nilai '+v+'. Klik untuk membalik.');b.onclick=()=>o.on(i)}
+    host.append(b);
+  });
+}
+function verdict(h,k,lead,txt){h.hidden=false;h.className='verdict '+k;h.replaceChildren(el('strong',null,lead+' '),document.createTextNode(txt))}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===t)));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==t.dataset.t);
+});
+
+/* ---- Kode Hamming [7,4,3] ---- */
+const enc=m=>{const[a,b,c,d]=m;return[a,b,c,d,a^b^d,a^c^d,b^c^d]};
+const HR=[[1,1,0,1,1,0,0],[1,0,1,1,0,1,0],[0,1,1,1,0,0,1]];
+const syn=w=>HR.map(r=>r.reduce((s,x,i)=>s^(x&w[i]),0));
+const MS=[...Array(16).keys()].map(n=>bs(n,4).split('').map(Number));
+const CW=MS.map(enc);
+let msg=[1,0,1,1],err=Array(7).fill(0);
+const sel=$('#s1');
+sel.add(new Option('Pilih kata kode…',''));
+CW.map((c,i)=>({c,i,w:c.reduce((a,b)=>a+b,0)})).filter(o=>o.w>0).sort((a,b)=>a.w-b.w||a.i-b.i)
+  .forEach(o=>sel.add(new Option(o.c.join('')+' (pesan '+MS[o.i].join('')+', bobot '+o.w+')',o.c.join(''))));
+sel.onchange=()=>{if(sel.value){err=sel.value.split('').map(Number);r1()}};
+function r1(){
+  const c=enc(msg),w=c.map((x,i)=>x^err[i]),s=syn(w),wt=err.reduce((a,b)=>a+b,0),corr=$('#k1').checked;
+  bits($('#m1'),msg,{on:i=>{msg[i]^=1;r1()}});
+  bits($('#c1'),c,{par:4});
+  bits($('#e1'),err,{on:i=>{err[i]^=1;sel.value='';r1()},par:4});
+  bits($('#w1'),w,{par:4,chg:err});
+  const m0=msg.join(''),v=$('#v1'),ss=s.join('');
+  if(!wt){verdict(v,'good','Tidak ada perubahan.','Sindrom '+ss+', pesan '+m0+' diterima apa adanya.')}
+  else if(ss==='000'){verdict(v,'bad','Lolos.','Sindrom 000, penerima menerima. Pesan berubah dari '+m0+' menjadi '+w.slice(0,4).join('')+' tanpa terdeteksi ('+wt+' bit diubah; d = 3, jadi perubahan 1–2 bit seharusnya terdeteksi).')}
+  else if(!corr){verdict(v,'good','Terdeteksi.','Sindrom '+ss+' ≠ 000, penerima menolak ('+wt+' bit diubah).')}
+  else{
+    const p=HR[0].findIndex((_,i)=>HR[0][i]===s[0]&&HR[1][i]===s[1]&&HR[2][i]===s[2]);
+    const w2=w.slice();w2[p]^=1;
+    if(w2.every((x,i)=>x===c[i]))verdict(v,'good','Dikoreksi.','Sindrom '+ss+' menunjuk bit '+(p+1)+'; dikembalikan ke pesan asli '+m0+'.');
+    else verdict(v,'bad','Salah-koreksi senyap.','Dekoder membalik bit '+(p+1)+' dan menghasilkan kata kode lain; pesan terbaca '+w2.slice(0,4).join('')+' (asli '+m0+'). Hanya '+wt+' bit yang diubah.');
+  }
+}
+$('#k1').onchange=r1;
+$('#b1a').onclick=()=>{err=Array(7).fill(0);err[rnd(7)]=1;sel.value='';r1()};
+$('#b1b').onclick=()=>{err=Array(7).fill(0);const a=rnd(7);let b;do{b=rnd(7)}while(b===a);err[a]=err[b]=1;sel.value='';r1()};
+$('#b1c').onclick=()=>{err=Array(7).fill(0);sel.value='';r1()};
+$('#b1d').onclick=()=>{msg=MS[rnd(16)].slice();r1()};
+r1();
+
+/* ---- Kode berkunci: t = Hm + b (n = 4, l = 3) ---- */
+const tagI=(k,m)=>{let t=0;for(let j=0;j<3;j++)t|=(dot(k.h[j],m)^((k.b>>j)&1))<<j;return t};
+const ts=t=>[0,1,2].map(j=>(t>>j)&1).join('');
+const toI=a=>parseInt(a.join(''),2);
+const newKey=()=>({h:[rnd(16),rnd(16),rnd(16)],b:rnd(8)});
+let key=newKey(),mo=[1,0,1,1],mf=[0,0,1,1],gt=[1,1,0],tries=0,hits=0;
+function r2(){
+  bits($('#m2'),mo,{on:i=>{mo[i]^=1;r2()}});
+  bits($('#f2'),mf,{on:i=>{mf[i]^=1;r2()}});
+  bits($('#g2'),gt,{on:i=>{gt[i]^=1;r2()}});
+  $('#lab2').textContent=ts(tagI(key,toI(mo)));
+  $('#key2').textContent=$('#sk').checked?'H = '+key.h.map(x=>bs(x,4)).join(' / ')+'   b = '+[0,1,2].map(j=>(key.b>>j)&1).join(''):'';
+  $('#st2').textContent=tries?'Percobaan '+tries+', berhasil '+hits+' ('+(100*hits/tries).toFixed(1)+'%). Teori: 12,5% (1 dari 8).':'Belum ada percobaan.';
+}
+$('#sk').onchange=r2;
+$('#b2a').onclick=()=>{
+  const m=toI(mo),mp=toI(mf),g=gt[0]|gt[1]<<1|gt[2]<<2,v=$('#v2');
+  if(m===mp){verdict(v,'warn','Pilih pesan palsu yang berbeda.','m′ harus berbeda dari pesan asli m.');return}
+  tries++;const ok=tagI(key,mp)===g;if(ok)hits++;
+  if(ok)verdict(v,'bad','Diterima.','Tebakan label kebetulan benar (peluangnya 1 dari 8).');
+  else verdict(v,'good','Ditolak.','Label tebakan tidak cocok dengan kunci rahasia.');
+  key=newKey();r2();
+};
+$('#b2c').onclick=()=>{
+  const m=toI(mo),mp=toI(mf),out=$('#out2');out.replaceChildren();
+  if(m===mp){out.append(el('p','stat','Pilih pesan palsu yang berbeda dari pesan asli.'));return}
+  const tobs=tagI(key,m),cnt=Array(8).fill(0);let cons=0;
+  for(let a=0;a<16;a++)for(let b=0;b<16;b++)for(let c=0;c<16;c++)for(let d=0;d<8;d++){
+    const k={h:[a,b,c],b:d};if(tagI(k,m)===tobs){cons++;cnt[tagI(k,mp)]++}
+  }
+  const mx=Math.max(...cnt);
+  out.append(el('p','stat','Dari 32.768 kunci, '+cons+' cocok dengan label yang dilihat penyerang ('+ts(tobs)+'). Untuk pesan palsu '+mf.join('')+', label yang benar tersebar begini:'));
+  cnt.forEach((n,t)=>{const r=el('div','bar');const i=el('i');i.style.width=(100*n/mx)+'%';r.append(el('span','mono',ts(t)),i,el('span','mono',String(n)));out.append(r)});
+  out.append(el('p','stat','Semua label sama sering, jadi tidak ada tebakan yang lebih baik dari 1 dari '+(Math.round(cons/Math.max(...cnt)))+'. Inilah 2⁻ℓ untuk ℓ = 3.'));
+};
+$('#b2d').onclick=()=>{
+  let h=0;const N=1000;
+  for(let i=0;i<N;i++){const k=newKey(),m=rnd(16);let mp;do{mp=rnd(16)}while(mp===m);if(tagI(k,mp)===rnd(8))h++}
+  const out=$('#out2');out.replaceChildren(el('p','stat','Tebakan acak '+N+' kali, tiap kali dengan kunci baru: berhasil '+h+' kali ('+(100*h/N).toFixed(1)+'%). Teori: 12,5%.'));
+};
+r2();
+
+/* ---- Kunci dipakai ulang ---- */
+let k3=newKey(),ob=[];
+function r3(){
+  const map=new Map(),n=ob.length;
+  for(let mask=1;mask<(1<<n);mask++){
+    let c=0,x=0,t=0;
+    for(let i=0;i<n;i++)if((mask>>i)&1){c++;x^=ob[i];t^=tagI(k3,ob[i])}
+    if((c&1)&&!map.has(x))map.set(x,t);
+  }
+  const g=$('#cells3');g.replaceChildren();
+  for(let x=0;x<16;x++){
+    const b=el('button','cell'+(ob.includes(x)?' o':map.has(x)?' f':''),bs(x,4));
+    b.type='button';b.onclick=()=>{const i=ob.indexOf(x);if(i<0)ob.push(x);else ob.splice(i,1);r3()};
+    g.append(b);
+  }
+  $('#sum3').textContent='Pesan teramati: '+n+'. Pesan yang bisa dipalsukan penyerang: '+map.size+' dari 16. Untuk pesan yang bebas afin, jumlahnya 1, 2, 4, 8, 16 dan seluruh 16 pesan terbuka pada pengamatan ke-5.';
+  const host=$('#tab3');host.replaceChildren();
+  const forged=[...map.keys()].filter(x=>!ob.includes(x));
+  if(forged.length){
+    const t=el('table'),hd=el('tr');['Pesan','Label hitungan penyerang','Label sebenarnya'].forEach(h=>hd.append(el('th',null,h)));t.append(hd);
+    forged.forEach(x=>{const r=el('tr');r.append(el('td','mono',bs(x,4)),el('td','mono',ts(map.get(x))),el('td','mono',ts(tagI(k3,x))));t.append(r)});
+    host.append(t);
+  }
+}
+$('#b3a').onclick=()=>{const rest=[...Array(16).keys()].filter(x=>!ob.includes(x));if(rest.length){ob.push(rest[rnd(rest.length)]);r3()}};
+$('#b3b').onclick=()=>{ob=[0,8,4,2,1];r3()};
+$('#b3c').onclick=()=>{k3=newKey();ob=[];r3()};
+r3();
+})();
+</script>
+</body>
+</html>
